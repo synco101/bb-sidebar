@@ -73,6 +73,11 @@ export function decodeSettingsCache(input: unknown): SidebarSettingsValues | nul
     dockShelves: filled.dockShelves === true,
     projectColorsEnabled: filled.projectColorsEnabled === true,
     projectColorDisplay: projectColorDisplayOf(filled.projectColorDisplay),
+    childRecentHours:
+      typeof value.childRecentHours === "number" ? value.childRecentHours : DEFAULT_SIDEBAR_SETTINGS.childRecentHours,
+    childRecentLimit:
+      typeof value.childRecentLimit === "number" ? value.childRecentLimit : DEFAULT_SIDEBAR_SETTINGS.childRecentLimit,
+    archivedShelfEnabled: value.archivedShelfEnabled !== false,
   } as SidebarSettingsValues);
 }
 

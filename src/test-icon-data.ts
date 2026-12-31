@@ -39,3 +39,6 @@ export { default as Tick02Icon } from "@hugeicons/core-free-icons/Tick02Icon";
 export { default as UserAdd01Icon } from "@hugeicons/core-free-icons/UserAdd01Icon";
 export { default as WorkflowCircle03Icon } from "@hugeicons/core-free-icons/WorkflowCircle03Icon";
 export { default as Yoga02Icon } from "@hugeicons/core-free-icons/Yoga02Icon";
+export { default as ArchiveArrowDownIcon } from "@hugeicons/core-free-icons/ArchiveArrowDownIcon";
+export { default as ArchiveArrowUpIcon } from "@hugeicons/core-free-icons/ArchiveArrowUpIcon";
+export { default as Settings02Icon } from "@hugeicons/core-free-icons/Settings02Icon";

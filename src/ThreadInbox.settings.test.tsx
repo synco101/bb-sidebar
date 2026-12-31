@@ -14,14 +14,14 @@ import {
 await loadInboxApp();
 
 describe("sidebar settings", () => {
-  it("keeps project colors off once turned off and ignores the removed archive preview settings", async () => {
+  it("keeps project colors off once turned off and hides archive controls while the Archived shelf is off", async () => {
     localStorage.setItem("bb-sidebar:shelf-expansion:v1", JSON.stringify({ settled: true, archived: true }));
     let settings = {
       ...defaultSidebarSettings,
       inactiveThreadsEnabled: false,
       projectColorsEnabled: false,
       projectColorDisplay: "all" as const,
-      archivedShelfEnabled: true,
+      archivedShelfEnabled: false,
     };
     // A user who turned colors off has them cached that way before settings load.
     cacheSidebarSettings({}, settings);
@@ -203,7 +203,7 @@ describe("sidebar settings", () => {
     const toggle = await screen.findByRole("switch", { name: "Project colors" });
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     expect(screen.queryByRole("combobox", { name: "Show project stripes in" })).toBeNull();
-    expect(screen.queryByRole("switch", { name: "Archived shelf" })).toBeNull();
+    expect(screen.getByRole("switch", { name: "Archived shelf" }).getAttribute("aria-checked")).toBe("true");
     vi.useFakeTimers();
     fireEvent.click(toggle);
     const colorDisplay = screen.getByRole("combobox", { name: "Show project stripes in" });
@@ -295,6 +295,7 @@ describe("sidebar settings", () => {
       "Shelves",
       "Automation",
       "Child threads",
+      "Archiving",
       "Projects",
       "This device",
     ]);
@@ -316,8 +317,9 @@ describe("sidebar settings", () => {
     expect(await within(projects).findByLabelText("Project color")).toBeDefined();
     expect(within(projects).getByLabelText("Choose project icon image")).toBeDefined();
     expect(screen.queryByRole("button", { name: "Remove…" })).toBeNull();
-    expect(screen.queryByRole("region", { name: "Archiving" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Archive all settled threads" })).toBeNull();
+    const archiving = within(screen.getByRole("region", { name: "Archiving" }));
+    expect(archiving.getByRole("switch", { name: "Archived shelf" })).toBeDefined();
+    expect(archiving.getByRole("button", { name: "Archive all settled threads" })).toBeDefined();
     expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull();
     expect(screen.getByRole("switch", { name: "Inactive shelf" }).querySelector("span")?.className).toContain(
       "data-[state=checked]:translate-x-3",

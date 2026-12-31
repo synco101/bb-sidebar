@@ -1,5 +1,7 @@
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import {
+  ArchiveArrowDownIcon,
+  ArchiveArrowUpIcon,
   ArrowDown01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
@@ -35,6 +37,7 @@ import {
   Pulse01Icon,
   PulseRectangle01Icon,
   Search01Icon,
+  Settings02Icon,
   StopCircleIcon,
   Tick02Icon,
   UserAdd01Icon,
@@ -44,6 +47,8 @@ import {
 import { cn } from "../lib/utils";
 
 const ICON_MAP = {
+  Archive: ArchiveArrowDownIcon,
+  Unarchive: ArchiveArrowUpIcon,
   ArrowTurnBackward: ArrowTurnBackwardIcon,
   ArrowUpDown: ArrowUpDownIcon,
   Clean: BrushCleaningIcon,
@@ -68,6 +73,7 @@ const ICON_MAP = {
   ListTodo: CheckListIcon,
   Loading: Loading03Icon,
   Mail: Mail01Icon,
+  Models: Settings02Icon,
   MailOpen: MailOpen01Icon,
   Meditation: Yoga02Icon,
   Megaphone: Megaphone01Icon,

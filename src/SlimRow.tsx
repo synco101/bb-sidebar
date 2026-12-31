@@ -1,5 +1,5 @@
 import { memo, useId, useRef, useState } from "react";
-import { useSidebarThreadShortcut, type PluginSidebarThread } from "@get-bb/plugin-sdk/app";
+import { useRpc, useSidebarThreadShortcut, type PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import { Icon } from "./components/Icon";
 import { Tooltip } from "./components/Tooltip";
 import { ChildThreadBadge, ChildThreadList, collapsedChildThreads } from "./ChildThreadList";
@@ -17,6 +17,9 @@ import { useInboxActivity, useInboxEnvironment, useInboxActions } from "./InboxC
 import { useRowDragReparent } from "./DragReparentContext";
 import { useRowStatusRuns } from "./useLifecycle";
 import { projectIconUrl as iconUrl } from "./project-icons";
+import { cn } from "./lib/utils";
+import { errorDetail, toast } from "./lib/toast";
+import type { bbSidebarRpcContract } from "./contract";
 
 /**
  * A parked, snoozed, or settled thread: one line instead of a card, with its
@@ -43,7 +46,8 @@ export const SlimRow = memo(function SlimRow({
   now: number;
   childrenExpanded: boolean;
 }) {
-  const { projectNameById, projectIconRevision, snoozePresets, lifecycle, childrenByParentId } = useInboxEnvironment();
+  const { projectNameById, projectIconRevision, snoozePresets, lifecycle, childrenByParentId, sidebarSettings } =
+    useInboxEnvironment();
   const { onNavigate, parkThread, snoozeThread, toggleChildExpansion } = useInboxActions();
   const { activeThreadId } = useInboxActivity();
   const childThreads = childrenByParentId.get(thread.id) ?? [];
@@ -69,6 +73,17 @@ export const SlimRow = memo(function SlimRow({
       : shelf === "snoozed"
         ? void lifecycle.unsnooze(thread.id)
         : void lifecycle.unsettle(thread.id);
+  const showArchive = shelf === "settled" && sidebarSettings?.archivedShelfEnabled === true;
+  const rpc = useRpc<typeof bbSidebarRpcContract>();
+  // One click, no dialog: the thread can be restored from the Archived shelf.
+  const archive = async () => {
+    try {
+      const result = await rpc.call("archiveThreads", { threadIds: [thread.id] });
+      if (result.failures.length > 0) throw new Error(result.failures[0]!.error);
+    } catch (error) {
+      toast.error("Could not archive thread", { description: errorDetail(error) });
+    }
+  };
   const projectColor = useProjectColor(thread.projectId);
   const shortcut = useSidebarThreadShortcut(thread.id);
   const { splitProps } = useSidebarThreadSplit(thread.id);
@@ -145,7 +160,12 @@ export const SlimRow = memo(function SlimRow({
               ) : limit ? (
                 <StatusOrTime thread={thread} now={now} />
               ) : (
-                <span className="pointer-events-none relative flex min-w-5 shrink-0 items-center justify-end tabular-nums text-2xs text-muted-foreground/60 [@media(hover:none)]:gap-2">
+                <span
+                  className={cn(
+                    "pointer-events-none relative flex shrink-0 items-center justify-end tabular-nums text-2xs text-muted-foreground/60 [@media(hover:none)]:gap-2",
+                    showArchive ? "min-w-10" : "min-w-5",
+                  )}
+                >
                   <span className="flex items-center transition-opacity duration-150 ease-out [@media(hover:hover)]:group-hover/slim:opacity-0 motion-reduce:transition-none">
                     {shelf === "parked" && parkedAt != null ? (
                       `Waiting ${Math.max(0, Math.floor((now - parkedAt) / 86_400_000))}d`
@@ -155,6 +175,22 @@ export const SlimRow = memo(function SlimRow({
                       <StatusOrTime thread={thread} now={now} />
                     )}
                   </span>
+                  {showArchive ? (
+                    <Tooltip label="Archive thread">
+                      <button
+                        type="button"
+                        aria-label="Archive thread"
+                        onClick={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          void archive();
+                        }}
+                        className="pointer-events-auto absolute right-4 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground opacity-0 transition-opacity duration-150 ease-out hover:text-foreground focus-visible:opacity-100 group-hover/slim:opacity-100 [@media(hover:none)]:static [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100 motion-reduce:transition-none"
+                      >
+                        <Icon name="Archive" className="size-3.5" />
+                      </button>
+                    </Tooltip>
+                  ) : null}
                   <Tooltip
                     label={
                       shelf === "parked"

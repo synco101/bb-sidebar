@@ -10,6 +10,7 @@ import { useProjectColor } from "./ProjectColors";
 import type { ThreadReorderControls } from "./ThreadCard";
 import { SlimRow } from "./SlimRow";
 import { CleanSettledDialog } from "./CleanSettledDialog";
+import { ArchiveSettledDialog } from "./ArchiveShelf";
 import { TRAILING_GLYPH_BOX_CLASS } from "./StatusSlot";
 import { projectIconUrl } from "./project-icons";
 import type { GroupAlert, ProjectViewUnit } from "./inbox-layout";
@@ -49,7 +50,8 @@ export function CompactShelf({
   onLoadMore?: () => void;
   expandedChildParentIds: ReadonlySet<string>;
 }) {
-  const { lifecycle } = useInboxEnvironment();
+  const { lifecycle, sidebarSettings } = useInboxEnvironment();
+  const showArchive = shelf === "settled" && sidebarSettings?.archivedShelfEnabled === true;
   const { activeThreadId, now: clockNow } = useInboxActivity();
   const { onNavigate } = useInboxActions();
   const attachListMotionRef = useListMotion<HTMLUListElement>();
@@ -67,9 +69,13 @@ export function CompactShelf({
       onToggle={onToggle}
       action={
         shelf === "settled" ? (
-          <CleanSettledDialog threadIds={threads.map((thread) => thread.id)} onNavigate={onNavigate} />
+          <>
+            {showArchive ? <ArchiveSettledDialog variant="icon" threads={threads} /> : null}
+            <CleanSettledDialog threadIds={threads.map((thread) => thread.id)} onNavigate={onNavigate} />
+          </>
         ) : undefined
       }
+      actionSlots={showArchive ? 2 : 1}
     >
       <ul ref={attachListMotionRef} className="flex flex-col gap-px">
         {visibleThreads.map((thread) => (
@@ -145,6 +151,8 @@ export function CollapsibleShelf({
   expanded,
   onToggle,
   action,
+  actionSlots = 1,
+  hideCount = false,
   children,
   hidden = false,
   unparentShelf,
@@ -156,6 +164,9 @@ export function CollapsibleShelf({
   expanded: boolean;
   onToggle: () => void;
   action?: React.ReactNode;
+  /** How many absolutely placed size-4 icons `action` holds, to reserve room for them. */
+  actionSlots?: 1 | 2;
+  hideCount?: boolean;
   children: React.ReactNode;
   hidden?: boolean;
   unparentShelf?: "active" | "pinned";
@@ -178,10 +189,12 @@ export function CollapsibleShelf({
         >
           <span className="flex shrink-0 items-center gap-1.5 text-2xs font-medium text-muted-foreground/70">
             <Icon name={icon} className="size-3.5 shrink-0" aria-hidden />
-            {expanded ? label : `${label} (${count})`}
+            {expanded || hideCount ? label : `${label} (${count})`}
           </span>
           <span className="h-px flex-1 bg-sidebar-border" />
-          {action ? <span aria-hidden="true" className="size-4 shrink-0" /> : null}
+          {action ? (
+            <span aria-hidden="true" className={cn("h-4 shrink-0", actionSlots === 2 ? "w-10" : "w-4")} />
+          ) : null}
           <HeaderChevron expanded={expanded} className="text-muted-foreground/70" />
         </button>
         {action}
@@ -278,7 +291,7 @@ function ActiveProjectGroup({
               </span>
               <span className="shrink-0 text-2xs text-muted-foreground/50">{threadCount}</span>
               <GroupAlertDots alerts={alerts} />
-              <span className="h-px flex-1 bg-sidebar-border/50 group-hover/heading:mr-[3.75rem] group-focus-within/heading:mr-[3.75rem] [@media(hover:none)]:mr-[3.75rem]" />
+              <span className="h-px flex-1 bg-sidebar-border/50 group-hover/heading:mr-20 group-focus-within/heading:mr-20 [@media(hover:none)]:mr-20" />
               <HeaderChevron expanded={expanded} className="text-muted-foreground/50" />
             </button>
           </ProjectContextMenu>

@@ -20,6 +20,7 @@ import { createServerHandlers } from "./server-handlers";
 import { createServerRateLimits } from "./server-rate-limits";
 import { createServerSideChats } from "./server-side-chats";
 import { createServerArchiveRelease } from "./server-archive-release";
+import { createServerArchive } from "./server-archive";
 import { createServerCli } from "./server-cli";
 import { AUTO_ARCHIVE_MIGRATION, AUTO_ARCHIVE_RULE_MIGRATION, createServerAutoArchive } from "./server-auto-archive";
 
@@ -88,6 +89,10 @@ const migrations = [
      color TEXT NOT NULL
    )`,
   `ALTER TABLE sidebar_settings ADD COLUMN project_color_display TEXT NOT NULL DEFAULT 'all'`,
+  // Fork: already applied at these two indices before the move to 0.3. Never
+  // move or edit them; upstream's later migrations follow.
+  `ALTER TABLE sidebar_settings ADD COLUMN child_recent_hours INTEGER NOT NULL DEFAULT 24`,
+  `ALTER TABLE sidebar_settings ADD COLUMN child_recent_limit INTEGER NOT NULL DEFAULT 5`,
   // Old columns stay for compatibility; drop them with a table rebuild in a
   // later major. All settings reads and writes now use settings_json only.
   `ALTER TABLE sidebar_settings ADD COLUMN settings_json TEXT`,
@@ -108,6 +113,12 @@ const migrations = [
      'projectColorsEnabled', json(CASE WHEN project_colors_enabled = 1 THEN 'true' ELSE 'false' END),
      'projectColorDisplay', project_color_display
    ) WHERE id = 1`,
+  // Fork: the backfill above does not know the fork's settings.
+  `UPDATE sidebar_settings SET settings_json = json_set(settings_json,
+     '$.archivedShelfEnabled', json(CASE WHEN archived_shelf_enabled = 1 THEN 'true' ELSE 'false' END),
+     '$.childRecentHours', child_recent_hours,
+     '$.childRecentLimit', child_recent_limit
+   ) WHERE id = 1 AND settings_json IS NOT NULL`,
   // The original NOT NULL columns have no defaults. Seed their required
   // placeholders once so later saves can UPDATE JSON only. NULL JSON still
   // means no stored settings, preserving the legacy import on new installs.
@@ -196,7 +207,13 @@ export default async function plugin(bb: BbPluginApi) {
   const rateLimits = createServerRateLimits(ctx, lifecycle);
   const sideChats = createServerSideChats(ctx, lifecycle);
   const archiveRelease = createServerArchiveRelease(ctx);
-  ctx.bb.rpc.register(bbSidebarRpcContract, { ...handlers, ...rateLimits, ...sideChats, ...archiveRelease.handlers });
+  ctx.bb.rpc.register(bbSidebarRpcContract, {
+    ...handlers,
+    ...rateLimits,
+    ...sideChats,
+    ...archiveRelease.handlers,
+    ...createServerArchive(ctx).handlers,
+  });
   ctx.bb.cli.register(createServerCli(lifecycle, handlers, rateLimits.getThreadLimits));
   // New or resumed child work reopens the ancestor path, keeping its existing
   // sidebar nesting reachable. Siblings retain their own settled state.

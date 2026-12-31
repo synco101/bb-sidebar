@@ -44,6 +44,7 @@ const snapshots = [
       ...migratedThreadDisplay,
       projectColorsEnabled: false,
       projectColorDisplay: "all",
+      archivedShelfEnabled: false,
     },
   },
   {
@@ -57,19 +58,10 @@ const snapshots = [
     },
   },
 ];
-const databaseSnapshots = [
-  ...snapshots,
-  {
-    version: "json-e77d70b",
-    settings: {
-      ...DEFAULT_SIDEBAR_SETTINGS,
-      ...releaseSettings,
-      ...migratedThreadDisplay,
-      projectColorsEnabled: true,
-      projectColorDisplay: "full",
-    },
-  },
-];
+// Fork: json-e77d70b is not opened here. It comes from an upstream build past
+// the point where the fork's two columns sit in the migration list, so the
+// fork refuses it by design (tested in server.fork.test.ts).
+const databaseSnapshots = snapshots;
 
 const expectedRows = [
   {

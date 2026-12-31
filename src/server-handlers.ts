@@ -298,6 +298,12 @@ export function createServerHandlers(
     ...handlers,
   } satisfies Omit<
     ServerHandlers,
-    "getThreadLimits" | "scheduleLimitContinue" | "cancelLimitContinue" | "listSideChats" | "releaseRuntimes"
+    | "getThreadLimits"
+    | "scheduleLimitContinue"
+    | "cancelLimitContinue"
+    | "listSideChats"
+    | "releaseRuntimes"
+    | "archiveThreads"
+    | "unarchiveThread"
   >;
 }

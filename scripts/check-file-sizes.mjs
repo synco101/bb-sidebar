@@ -4,6 +4,8 @@ import { readdirSync, readFileSync } from "node:fs";
 // Production/scripts get 500 lines, tests 1,000. A recorded ceiling is a cap; staying under it passes.
 const debtLimits = {
   "src/ThreadCard.tsx": 574,
+  // Fork: three settings and the archive RPCs on a file upstream keeps at 499.
+  "src/contract.ts": 504,
 };
 const files = [
   "app.tsx",

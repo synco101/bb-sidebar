@@ -8,6 +8,8 @@ export const STORAGE_KEYS = {
   lifecycle: { key: "bb-sidebar:lifecycle-cache:v1", evictionPriority: 30 },
   // Expanded child parent IDs.
   childExpansion: { key: "bb-sidebar:child-expansion:v1", evictionPriority: 40 },
+  // Fork: extra finished children shown per parent.
+  childExtra: { key: "bb-sidebar:child-extra:v1", evictionPriority: 35 },
   // Collapsed project IDs.
   projectCollapse: { key: "bb-sidebar:project-collapse:v1", evictionPriority: 50 },
   // Selected projects in this window's session storage; empty means all.

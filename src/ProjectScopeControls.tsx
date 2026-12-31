@@ -9,6 +9,7 @@ import type { usePinnedProjects } from "./usePinnedProjects";
 import type { MachineScopeApi } from "./useMachineScope";
 import { cn } from "./lib/utils";
 import { WhatsNew } from "./WhatsNew";
+import { ProjectModelsButton } from "./ProjectModelsDialog";
 import { useRef, useState, type DragEvent } from "react";
 
 function dropPlacement(event: DragEvent<HTMLButtonElement>) {
@@ -45,6 +46,8 @@ export function ProjectScopeControls({
     const project = projects.find((project) => project.id === id);
     return project ? [project] : [];
   });
+  // Fork: one chosen project opens its own models, any other choice the defaults.
+  const modelsProject = scope.length === 1 ? projects.find((project) => project.id === scope[0]) : undefined;
   const machines = machineFilter?.machines ?? [];
   const machineShortcuts =
     machines.length >= 2 && machineFilter
@@ -56,17 +59,25 @@ export function ProjectScopeControls({
 
   return (
     <div className="shrink-0 px-2 pb-1">
-      <ProjectScopeSelect
-        triggerRef={scopeTrigger}
-        scope={scope}
-        projects={projects}
-        projectIconRevision={projectIconRevision}
-        onSetScope={setScope}
-        onToggleScope={onToggleScope}
-        pinnedProjects={pinnedProjects}
-        onToggleProjectPin={toggleProjectPin}
-        machineFilter={machineFilter}
-      />
+      <div className="flex items-center gap-1">
+        <div className="min-w-0 flex-1">
+          <ProjectScopeSelect
+            triggerRef={scopeTrigger}
+            scope={scope}
+            projects={projects}
+            projectIconRevision={projectIconRevision}
+            onSetScope={setScope}
+            onToggleScope={onToggleScope}
+            pinnedProjects={pinnedProjects}
+            onToggleProjectPin={toggleProjectPin}
+            machineFilter={machineFilter}
+          />
+        </div>
+        <ProjectModelsButton
+          projectId={modelsProject?.id ?? null}
+          projectName={modelsProject?.name ?? "All projects"}
+        />
+      </div>
       {shortcuts.length > 0 || machineShortcuts.length > 0 ? (
         <div role="group" aria-label="Pinned projects" className="flex flex-wrap items-center gap-1 pt-1">
           {machineShortcuts.map((machine) => {
@@ -219,6 +230,7 @@ export function ProjectScopeControls({
 
 /** Sibling controls leave collapsing and reordering on the project heading button. */
 export function ProjectHeaderActions({
+  projectId,
   name,
   selected,
   pinned,
@@ -226,6 +238,7 @@ export function ProjectHeaderActions({
   onFilter,
   onPin,
 }: {
+  projectId: string;
   name: string;
   selected: boolean;
   pinned: boolean;
@@ -237,6 +250,7 @@ export function ProjectHeaderActions({
     "flex size-5 items-center justify-center rounded-sm text-muted-foreground/60 hover:bg-sidebar-accent hover:text-foreground aria-pressed:text-primary focus-visible:ring-1 focus-visible:ring-ring";
   return (
     <div className="pointer-events-none absolute inset-y-0 right-7 flex items-center opacity-0 group-hover/heading:pointer-events-auto group-hover/heading:opacity-100 group-focus-within/heading:pointer-events-auto group-focus-within/heading:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100">
+      <ProjectModelsButton projectId={projectId} projectName={name} className={buttonClass} />
       <button
         type="button"
         className={buttonClass}

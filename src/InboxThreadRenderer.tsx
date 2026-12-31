@@ -74,6 +74,8 @@ const InboxThread = memo(function InboxThread({
       childThreads={childrenByParentId.get(thread.id) ?? NO_CHILDREN}
       childrenExpanded={childrenExpanded}
       showRunningChildrenWhenCollapsed={showChildAttention && settings.showRunningChildrenWhenCollapsed}
+      childRecentHours={showChildAttention ? settings.childRecentHours : 0}
+      childRecentLimit={settings.childRecentLimit}
       reorder={
         !reorderable || (shelf === "pinned" && thread.pinSortKey == null)
           ? undefined

@@ -263,7 +263,7 @@ describe("release lifecycle safety", () => {
       workingShelf: true,
       childSortDirection: "descending",
     });
-    await expect(h.behavior.callRpc("updateSidebarSettings", { archivedShelfEnabled: true })).rejects.toThrow(
+    await expect(h.behavior.callRpc("updateSidebarSettings", { removedPreviewSetting: true })).rejects.toThrow(
       "validation",
     );
   });

@@ -10,6 +10,7 @@ import {
   Shelf,
   SETTLED_PAGE_SIZE,
 } from "./ThreadInboxShelves";
+import { ArchivedThreadList } from "./ArchiveShelf";
 import type { ActiveView, ProjectViewUnit } from "./inbox-layout";
 import { cn } from "./lib/utils";
 import { ActiveSortPicker } from "./ActiveSortPicker";
@@ -18,7 +19,7 @@ import { ProjectHeaderActions, ProjectScopeControls } from "./ProjectScopeContro
 import type { MachineScopeApi } from "./useMachineScope";
 import type { ThreadReorderControls } from "./ThreadCard";
 import type { createInboxThreadRenderer } from "./InboxThreadRenderer";
-import { useInboxActions, useInboxEnvironment } from "./InboxContext";
+import { useInboxActions, useInboxActivity, useInboxEnvironment } from "./InboxContext";
 import { useDragReparent } from "./DragReparentContext";
 import { SCROLL_FADE_CLASS } from "./useScrollFade";
 import type { useInboxProjectGroups } from "./useInboxProjectGroups";
@@ -31,6 +32,7 @@ export interface ShelfExpansionState {
   parked: boolean;
   snoozed: boolean;
   settled: boolean;
+  archived: boolean;
 }
 
 interface ShelfThreads {
@@ -89,8 +91,9 @@ export function ThreadInboxView({
   settledLimit,
   dragOverlay,
 }: ThreadInboxViewProps) {
-  const { setExpandedShelves, setActiveView, setSettledLimit, setScope } = useInboxActions();
-  const { projects } = useInboxEnvironment();
+  const { setExpandedShelves, setActiveView, setSettledLimit, setScope, onNavigate } = useInboxActions();
+  const { projects, projectNameById, projectIconRevision, sidebarSettings } = useInboxEnvironment();
+  const { activeThreadId, now } = useInboxActivity();
   const dragReparent = useDragReparent();
   const navigate = useBbNavigate();
   const pins = usePinnedProjects({ projects, status });
@@ -182,6 +185,7 @@ export function ThreadInboxView({
                           units={inboxProjectView}
                           renderActions={(id, name) => (
                             <ProjectHeaderActions
+                              projectId={id}
                               name={name}
                               selected={scope.includes(id)}
                               pinned={pins.pinnedProjects.includes(id)}
@@ -323,6 +327,33 @@ export function ThreadInboxView({
                     settledLimit={settledLimit}
                     onLoadMore={() => setSettledLimit((limit) => limit + SETTLED_PAGE_SIZE)}
                   />
+                  {sidebarSettings?.archivedShelfEnabled ? (
+                    <CollapsibleShelf
+                      label="Archived"
+                      icon="Archive"
+                      count={0}
+                      hideCount
+                      expanded={expandedShelves.archived}
+                      onToggle={() =>
+                        setExpandedShelves((current) => ({
+                          ...current,
+                          archived: !current.archived,
+                        }))
+                      }
+                    >
+                      {expandedShelves.archived ? (
+                        <ArchivedThreadList
+                          scope={scope}
+                          machineScope={machineFilter.machineScope}
+                          projectNameById={projectNameById}
+                          projectIconRevision={projectIconRevision}
+                          activeThreadId={activeThreadId}
+                          now={now}
+                          onNavigate={onNavigate}
+                        />
+                      ) : null}
+                    </CollapsibleShelf>
+                  ) : null}
                 </>
               }
             />

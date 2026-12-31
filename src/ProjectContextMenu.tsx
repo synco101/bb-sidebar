@@ -6,6 +6,7 @@ import { useBbNavigate, useRpc, type PluginSidebarProject } from "@get-bb/plugin
 import { errorDetail, toast } from "./lib/toast";
 import type { bbSidebarRpcContract } from "./contract";
 import { usePortalScopeProps } from "./lib/portal-scope";
+import { ProjectModelsDialog } from "./ProjectModelsDialog";
 
 const itemClass =
   "cursor-pointer rounded-md px-2 py-[0.3125rem] text-xs outline-none data-[highlighted]:bg-accent data-[disabled]:opacity-50";
@@ -101,6 +102,7 @@ function ProjectMenu({
   const rpc = useRpc<typeof bbSidebarRpcContract>();
   const portalScope = usePortalScopeProps();
   const [action, setAction] = useState<Action | null>(null);
+  const [modelsOpen, setModelsOpen] = useState(false);
   const [value, setValue] = useState("");
   const [hosts, setHosts] = useState<Array<{ id: string; name: string }> | null>(null);
   const [hostId, setHostId] = useState("");
@@ -174,6 +176,9 @@ function ProjectMenu({
       <ContextMenu.Item className={itemClass} onSelect={() => begin("rename")}>
         Rename project
       </ContextMenu.Item>
+      <ContextMenu.Item className={itemClass} onSelect={() => setModelsOpen(true)}>
+        Models…
+      </ContextMenu.Item>
       {hosts === null || hosts.length > 0 ? (
         <ContextMenu.Item className={itemClass} disabled={!hosts || loadError} onSelect={() => begin("path")}>
           {loadError ? "Could not load machines" : "Add local path"}
@@ -188,10 +193,16 @@ function ProjectMenu({
         items,
         onOpenChange: setMenuOpen,
         onCloseAutoFocus: (event) => {
-          if (action || leavingForSettings.current) event.preventDefault();
+          if (action || modelsOpen || leavingForSettings.current) event.preventDefault();
           leavingForSettings.current = false;
         },
       })}
+      <ProjectModelsDialog
+        projectId={project.id}
+        projectName={project.name}
+        open={modelsOpen}
+        onOpenChange={setModelsOpen}
+      />
       <Dialog.Root
         open={action !== null}
         onOpenChange={(open) => {

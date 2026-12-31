@@ -46,6 +46,7 @@ it("fills older shelf shapes and drops unknown keys without stricter primitive r
     parked: false,
     snoozed: false,
     settled: true,
+    archived: false,
   });
   for (const value of [true, 1, [], "old"]) {
     expect(shelfExpansionCodec.decode(JSON.stringify(value))).toEqual(shelfExpansionCodec.fallback());

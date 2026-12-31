@@ -64,7 +64,9 @@ describe("ThreadInbox", () => {
     expect(badge.compareDocumentPosition(machine) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(machine.compareDocumentPosition(providerGlyph) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByRole("button", { name: /No children.*child/i })).toBeNull();
-    expect(screen.queryByText("One")).toBeNull();
+    // Fork: One was active in the last day, so it stays; the others are long idle.
+    expect(screen.getByText("One")).toBeDefined();
+    expect(screen.queryByText("Two")).toBeNull();
   });
 
   it("rolls the most urgent child state up into the parent badge", () => {

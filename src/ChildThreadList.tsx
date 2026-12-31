@@ -189,6 +189,9 @@ type ChildThreadListProps = {
    * key; only its wording changed when it grew beyond running children.
    */
   showRunningChildrenWhenCollapsed?: boolean;
+  /** Fork: the collapsed rows and a last row, when recent children stay too. */
+  collapsedRows?: readonly PluginSidebarThread[];
+  footer?: ReactNode;
   /** The project of the thread these children hang from. */
   parentProjectId?: string | null;
 } & InboxChildListInputs;
@@ -206,11 +209,13 @@ export function ChildThreadList(props: ChildThreadListProps) {
     activeThreadId,
     expanded = true,
     showRunningChildrenWhenCollapsed = false,
+    collapsedRows,
   } = inputs;
   const isWorking = useWorkingForDisplay();
   const visibleThreads = expanded
     ? threads.filter((thread) => !thread.isArchived)
-    : collapsedChildThreads(threads, childrenByParent, activeThreadId, showRunningChildrenWhenCollapsed, isWorking);
+    : (collapsedRows ??
+      collapsedChildThreads(threads, childrenByParent, activeThreadId, showRunningChildrenWhenCollapsed, isWorking));
   if (!expanded && visibleThreads.length === 0) return null;
   return <ChildThreadRows {...inputs} visibleThreads={visibleThreads} isWorking={isWorking} />;
 }
@@ -226,6 +231,7 @@ function ChildThreadRows({
   visibleThreads,
   isWorking,
   settledThreadIds,
+  footer,
 }: ReturnType<typeof useInboxChildList<ChildThreadListProps>> & {
   visibleThreads: readonly PluginSidebarThread[];
   isWorking: ThreadWorking;
@@ -325,6 +331,7 @@ function ChildThreadRows({
       className="ml-4 mt-1 flex flex-col border-l border-border"
     >
       {renderRows(visibleThreads, 1, new Set(), parentProjectId)}
+      {footer}
     </ul>
   );
 }

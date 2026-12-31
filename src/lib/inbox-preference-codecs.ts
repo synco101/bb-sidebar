@@ -124,6 +124,7 @@ const DEFAULT_SHELF_EXPANSION: ShelfExpansionState = {
   parked: false,
   snoozed: false,
   settled: false,
+  archived: false,
 };
 export const shelfExpansionCodec: PreferenceCodec<ShelfExpansionState> = {
   fallback: () => DEFAULT_SHELF_EXPANSION,
@@ -139,6 +140,7 @@ export const shelfExpansionCodec: PreferenceCodec<ShelfExpansionState> = {
       parked: parsed.parked === true,
       snoozed: parsed.snoozed === true,
       settled: parsed.settled === true,
+      archived: parsed.archived === true,
     };
   },
   encode: JSON.stringify,

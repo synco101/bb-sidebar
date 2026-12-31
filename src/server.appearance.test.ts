@@ -3,7 +3,7 @@ import plugin from "./server";
 import { createFakePluginHost, disposers, standardProject, loadPlugin } from "./test-server";
 
 describe("lifecycle RPC", () => {
-  it("loads archive-preview storage without resetting shelves or project appearance", async () => {
+  it("keeps the Archived shelf setting without resetting shelves or project appearance", async () => {
     const { bb, harness } = createFakePluginHost({ pluginId: "bb-sidebar" });
     await plugin(bb);
     disposers.push(() => harness.lifecycle.dispose());
@@ -14,6 +14,7 @@ describe("lifecycle RPC", () => {
       projectColorDisplay: "grouped",
       autoSettleInactive: false,
       autoSettleOnMerge: false,
+      archivedShelfEnabled: false,
     });
     const db = bb.storage.database();
     db.prepare("UPDATE sidebar_settings SET archived_shelf_enabled = 1 WHERE id = 1").run();
@@ -28,7 +29,7 @@ describe("lifecycle RPC", () => {
     const restored = (await harness.lifecycle.reload(plugin)).harness;
     disposers.push(() => restored.lifecycle.dispose());
     await expect(restored.behavior.callRpc("getSidebarSettings", {})).resolves.toEqual(saved);
-    expect(saved).not.toHaveProperty("archivedShelfEnabled");
+    expect(saved).toMatchObject({ archivedShelfEnabled: false });
     await expect(restored.behavior.callRpc("listLifecycle", {})).resolves.toEqual(before);
     await expect(restored.behavior.callRpc("getProjectColors", {})).resolves.toEqual({ colors: { proj_1: "#668899" } });
     expect(restored.inspection.sdk.callsTo("threads.archive")).toHaveLength(0);

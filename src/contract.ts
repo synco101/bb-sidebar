@@ -1,5 +1,6 @@
 import { defineRpcContract } from "@get-bb/plugin-sdk";
 import { z } from "zod";
+import { archiveRpcContract } from "./contract-archive";
 import { normalizeProjectIconPath } from "./project-icons";
 import {
   CHILD_THREAD_SORT_FIELDS,
@@ -191,6 +192,8 @@ export const sidebarSettingsSchema = z
     childSortDirection: z.enum(CHILD_THREAD_SORT_DIRECTIONS),
     settleAnimation: z.enum(SETTLE_CHOICES),
     childIconStyle: z.enum(CHILD_THREAD_ICON_STYLES),
+    childRecentHours: z.number().int().min(0).max(720),
+    childRecentLimit: z.number().int().min(0).max(100),
     threadDisplay: z.enum(THREAD_DISPLAYS),
     compactProjectIconOnly: z.boolean(),
     keepPinnedThreadsFull: z.boolean(),
@@ -200,6 +203,7 @@ export const sidebarSettingsSchema = z
     dockShelves: z.boolean(),
     projectColorsEnabled: z.boolean(),
     projectColorDisplay: z.enum(PROJECT_COLOR_DISPLAYS),
+    archivedShelfEnabled: z.boolean(),
   })
   .strict();
 const uploadFilenameSchema = z
@@ -308,6 +312,7 @@ export const bbSidebarRpcContract = defineRpcContract({
     input: threadIdSchema.extend({ childThreadsConfirmed: z.boolean() }).strict(),
     output: z.object({ ok: z.boolean() }),
   },
+  ...archiveRpcContract,
   regenerateTitle: {
     input: threadIdSchema.strict(),
     output: z.object({ title: z.string().min(1), changed: z.boolean() }).strict(),

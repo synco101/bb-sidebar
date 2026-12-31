@@ -59,6 +59,10 @@ export interface SidebarSettingsValues {
   childSortField: ChildThreadSortField;
   childSortDirection: ChildThreadSortDirection;
   childIconStyle: ChildThreadIconStyle;
+  /** Fork: hours a finished child stays in its parent's collapsed list; 0 is off. */
+  childRecentHours: number;
+  /** Fork: how many finished children the collapsed list keeps; 0 is no limit. */
+  childRecentLimit: number;
   /** How Pinned, Active, and Inactive threads are drawn. */
   threadDisplay: ThreadDisplay;
   /** Show only project icons on compact Active, Pinned, and Working cards. */
@@ -79,6 +83,8 @@ export interface SidebarSettingsValues {
   projectColorsEnabled: boolean;
   /** Where project stripes appear; enabled project names are always colored. */
   projectColorDisplay: ProjectColorDisplay;
+  /** Fork: show the Archived shelf and the Archive buttons on Settled threads. */
+  archivedShelfEnabled: boolean;
 }
 
 export const DEFAULT_SIDEBAR_SETTINGS: SidebarSettingsValues = {
@@ -98,6 +104,8 @@ export const DEFAULT_SIDEBAR_SETTINGS: SidebarSettingsValues = {
   childSortField: "created",
   childSortDirection: "descending",
   childIconStyle: "provider",
+  childRecentHours: 24,
+  childRecentLimit: 5,
   threadDisplay: "full",
   compactProjectIconOnly: false,
   keepPinnedThreadsFull: false,
@@ -107,6 +115,7 @@ export const DEFAULT_SIDEBAR_SETTINGS: SidebarSettingsValues = {
   dockShelves: true,
   projectColorsEnabled: true,
   projectColorDisplay: "none",
+  archivedShelfEnabled: true,
 };
 
 export function childThreadSortOf(settings: SidebarSettingsValues | null): ChildThreadSort {

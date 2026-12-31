@@ -16,6 +16,7 @@ import { ShelfSettings } from "./ShelfSettings";
 import { SettingsList, SettingsListMessage } from "./components/SettingsList";
 import { useSettleMotionOverride } from "./lib/settle/motion";
 import { ChildThreadSettings } from "./ChildThreadSettings";
+import { ArchivingSettings } from "./ArchivingSettings";
 import { DeviceSettings } from "./DeviceSettings";
 import { configuredSnoozePresetError, parseConfiguredSnoozePresets } from "./lifecycle";
 import { isValidInactiveAfterHours } from "./inactive";
@@ -46,6 +47,9 @@ const SECTION_BY_SETTING: Record<keyof SidebarSettingsValues, string> = {
   childSortField: "Child threads",
   childSortDirection: "Child threads",
   childIconStyle: "Child threads",
+  childRecentHours: "Child threads",
+  childRecentLimit: "Child threads",
+  archivedShelfEnabled: "Archiving",
   threadDisplay: "Appearance",
   compactProjectIconOnly: "Appearance",
   keepPinnedThreadsFull: "Appearance",
@@ -271,6 +275,7 @@ export function SidebarSettings() {
         autoArchiveDaysValid={autoArchiveDaysValid}
       />
       <ChildThreadSettings draft={draft} update={update} status={statusFor("Child threads")} />
+      <ArchivingSettings draft={draft} update={update} status={statusFor("Archiving")} />
       <ProjectAppearanceSection draft={draft} update={update} status={statusFor("Projects")} />
       <DeviceSettings
         status={statusFor("This device")}

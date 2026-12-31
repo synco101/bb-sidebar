@@ -13,6 +13,7 @@ import {
 } from "react";
 import { useSidebarThreadShortcut, type PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import { ChildThreadBadge, ChildThreadList } from "./ChildThreadList";
+import { useRecentChildRows } from "./RecentChildren";
 import { Icon } from "./components/Icon";
 import { Tooltip } from "./components/Tooltip";
 import { ThreadDetailsTooltip } from "./ThreadDetailsTooltip";
@@ -62,6 +63,8 @@ export function ThreadCard({
   childThreads,
   childrenExpanded,
   showRunningChildrenWhenCollapsed,
+  childRecentHours,
+  childRecentLimit,
   reorder,
   compactWhenWorking = false,
   compactAlways = false,
@@ -80,6 +83,8 @@ export function ThreadCard({
   childThreads: readonly PluginSidebarThread[];
   childrenExpanded: boolean;
   showRunningChildrenWhenCollapsed: boolean;
+  childRecentHours: number;
+  childRecentLimit: number;
   reorder?: ThreadReorderControls;
   /** Show threads with live work as a single line. */
   compactWhenWorking?: boolean;
@@ -98,7 +103,7 @@ export function ThreadCard({
     childrenByParentId: childrenByParent,
   } = useInboxEnvironment();
   const { onNavigate, parkThread, snoozeThread, acknowledgeWake, toggleChildExpansion } = useInboxActions();
-  const { now } = useInboxActivity();
+  const { now, activeThreadId } = useInboxActivity();
   const provider = providerById.get(thread.providerId) ?? null;
   const projectName = projectNameById.get(thread.projectId) ?? null;
   const projectIconUrl = iconUrl(thread.projectId, projectIconRevision);
@@ -177,6 +182,19 @@ export function ThreadCard({
   };
   // Collapsed cards leave their child rows behind the expansion badge.
   const showChildrenWhenCollapsed = showRunningChildrenWhenCollapsed && !compact;
+  const recentChildren = useRecentChildRows({
+    parentThreadId: thread.id,
+    threads: childThreads,
+    childrenByParent,
+    activeThreadId,
+    showAttentionChildren: showChildrenWhenCollapsed,
+    isWorking: working,
+    now,
+    hours: compact ? 0 : childRecentHours,
+    limit: childRecentLimit,
+    expanded: childrenExpanded,
+    onToggle: onToggleChildren,
+  });
   const emphasis = isWoke ? "woke" : thread.isUnread ? "unread" : thread.indicator === "none" ? "read-idle" : "active";
   const canShelve = !useRowStatusRuns(thread.id) && canPark;
   const showParkActions = !isWoke && canShelve && (snoozePresets.length > 0 || !!onPark);
@@ -494,6 +512,7 @@ export function ThreadCard({
               threads={childThreads}
               expanded={childrenExpanded}
               showRunningChildrenWhenCollapsed={showChildrenWhenCollapsed}
+              {...recentChildren}
               parentProjectId={thread.projectId}
             />
           ) : null}
