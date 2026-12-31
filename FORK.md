@@ -12,9 +12,9 @@ GitHub; never push to `origin`, the author's repository.
 |---|---|---|
 | Recent children: finished child threads stay in a card's collapsed list (24 hours, up to 5; "+5 more" is remembered per parent; Settings > Child threads). Working, waiting, failed and unread children are never limited | `src/RecentChildren.tsx` | `src/RecentChildren.test.ts`, `src/ThreadInbox.recent-children.test.tsx` |
 | Archived shelf with dates and restore; Archive button on Settled rows; archive-all in the Settled header and in Settings > Archiving | `src/ArchiveShelf.tsx`, `src/ArchivingSettings.tsx`, `src/server-archive.ts` | `src/ThreadInbox.archive.test.tsx`, `src/server.fork.test.ts` |
-| Dev-pipeline models per project: gear beside the project picker (all projects = defaults) and on project headers, "Models…" in the project menu. Data lives in the `model-routing` plugin (`~/Documents/Apps/bb-plugin-model-routing`) | `src/ProjectModelsDialog.tsx` | `src/ProjectModelsDialog.test.tsx` |
 
 Not carried over from 0.2: the parent and children chips in the thread header, which the author removed.
+Removed on 2026-12-31 at Alexander's word: the per-project models dialog, because he no longer uses `model-routing`.
 
 ## Database
 

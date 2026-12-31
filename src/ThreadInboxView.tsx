@@ -185,7 +185,6 @@ export function ThreadInboxView({
                           units={inboxProjectView}
                           renderActions={(id, name) => (
                             <ProjectHeaderActions
-                              projectId={id}
                               name={name}
                               selected={scope.includes(id)}
                               pinned={pins.pinnedProjects.includes(id)}

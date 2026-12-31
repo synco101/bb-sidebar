@@ -41,4 +41,3 @@ export { default as WorkflowCircle03Icon } from "@hugeicons/core-free-icons/Work
 export { default as Yoga02Icon } from "@hugeicons/core-free-icons/Yoga02Icon";
 export { default as ArchiveArrowDownIcon } from "@hugeicons/core-free-icons/ArchiveArrowDownIcon";
 export { default as ArchiveArrowUpIcon } from "@hugeicons/core-free-icons/ArchiveArrowUpIcon";
-export { default as Settings02Icon } from "@hugeicons/core-free-icons/Settings02Icon";
