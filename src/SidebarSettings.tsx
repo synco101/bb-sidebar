@@ -17,6 +17,7 @@ import {
   type SidebarSettingsValues,
   type ProjectColorDisplay,
 } from "./sidebar-settings";
+import { CHILD_RECENT_HOURS, CHILD_RECENT_LIMITS } from "./recent-children";
 import { ProjectAppearanceSettings } from "./ProjectSettings";
 import { ProjectManagement } from "./ProjectManagement";
 import { ArchiveSettings } from "./ArchiveShelf";
@@ -57,6 +58,14 @@ const CHILD_SORT_DIRECTION_LABELS: Record<ChildThreadSortDirection, string> = {
   descending: "Newest first",
 };
 
+const childRecentHoursLabel = (hours: number) =>
+  hours === 0 ? "Hide at once" : hours < 72 ? `${hours} hours` : `${hours / 24} days`;
+const childRecentLimitLabel = (limit: number) =>
+  limit === 0 ? "No limit" : `Up to ${limit}`;
+/** The offered choices, plus a stored value set some other way. */
+const withCurrent = (choices: readonly number[], value: number) =>
+  choices.includes(value) ? choices : [...choices, value];
+
 const PROJECT_COLOR_DISPLAY_LABELS: Record<ProjectColorDisplay, string> = {
   all: "Full and collapsed mode",
   full: "Full mode only",
@@ -85,6 +94,8 @@ const SECTION_BY_SETTING: Record<keyof SidebarSettingsValues, string> = {
   childSortField: "Child threads",
   childSortDirection: "Child threads",
   childIconStyle: "Child threads",
+  childRecentHours: "Child threads",
+  childRecentLimit: "Child threads",
   compactWorkingThreads: "Sidebar layout",
   workingShelf: "Sidebar layout",
   dockShelves: "Sidebar layout",
@@ -476,6 +487,43 @@ export function SidebarSettings() {
                 update("showRunningChildrenWhenCollapsed", checked)
               }
             />
+          }
+        />
+        <SettingRow
+          title="Keep finished children visible"
+          description="After their last activity, while the list is collapsed. The limit never hides children that need attention."
+          control={
+            <div className="flex flex-wrap items-center gap-2">
+              <SettingsSelect
+                aria-label="Keep finished children for"
+                value={String(draft.childRecentHours)}
+                onChange={(event) =>
+                  update("childRecentHours", Number(event.target.value))
+                }
+                className="w-36"
+              >
+                {withCurrent(CHILD_RECENT_HOURS, draft.childRecentHours).map((hours) => (
+                  <option key={hours} value={hours}>
+                    {childRecentHoursLabel(hours)}
+                  </option>
+                ))}
+              </SettingsSelect>
+              <SettingsSelect
+                aria-label="Finished children limit"
+                value={String(draft.childRecentLimit)}
+                disabled={draft.childRecentHours === 0}
+                onChange={(event) =>
+                  update("childRecentLimit", Number(event.target.value))
+                }
+                className="w-32"
+              >
+                {withCurrent(CHILD_RECENT_LIMITS, draft.childRecentLimit).map((limit) => (
+                  <option key={limit} value={limit}>
+                    {childRecentLimitLabel(limit)}
+                  </option>
+                ))}
+              </SettingsSelect>
+            </div>
           }
         />
         <SettingRow

@@ -8,6 +8,7 @@ const PLUGIN_STORAGE_KEYS = [
   "bb-sidebar:working-since:v1",
   "bb-sidebar:inbox-order-cache:v1",
   "bb-sidebar:lifecycle-cache:v1",
+  "bb-sidebar:child-extra:v1",
   "bb-sidebar:child-expansion:v1",
   "bb-sidebar:project-collapse:v1",
   "bb-sidebar:shelf-expansion:v1",

@@ -67,6 +67,8 @@ const defaultSidebarSettings = {
   childSortField: "created",
   childSortDirection: "ascending",
   childIconStyle: "disc",
+  childRecentHours: 24,
+  childRecentLimit: 5,
   compactWorkingThreads: false,
   workingShelf: false,
   dockShelves: false,
@@ -1781,7 +1783,37 @@ describe("ThreadInbox", () => {
     expect(
       screen.queryByRole("button", { name: /No children.*child/i }),
     ).toBeNull();
-    expect(screen.queryByText("One")).toBeNull();
+    // Recently active, so it stays; the others are long idle.
+    expect(screen.getByText("One")).toBeDefined();
+    expect(screen.queryByText("Two")).toBeNull();
+  });
+
+  it("reveals more finished children per parent and remembers it", async () => {
+    const minute = Math.floor(Date.now() / 60_000) * 60_000;
+    const threads = [
+      thread({ id: "parent", title: "Parent" }),
+      ...Array.from({ length: 12 }, (_, index) =>
+        thread({
+          id: `child-${index}`,
+          title: `Child ${index}`,
+          parentThreadId: "parent",
+          updatedAt: minute - (index + 1) * 60_000,
+        }),
+      ),
+    ];
+    const shown = () => screen.queryAllByRole("button", { name: /^Open child thread: / }).length;
+    const first = render(threads);
+    expect(shown()).toBe(5);
+    fireEvent.click(screen.getByRole("button", { name: "Show 5 more child threads" }));
+    expect(shown()).toBe(10);
+    first.unmount();
+
+    render(threads);
+    expect(shown()).toBe(10);
+    fireEvent.click(screen.getByRole("button", { name: "Show all 2 hidden child threads" }));
+    expect(shown()).toBe(12);
+    fireEvent.click(screen.getByRole("button", { name: "Show fewer child threads" }));
+    expect(shown()).toBe(5);
   });
 
   it("rolls the most urgent child state up into the parent badge", () => {

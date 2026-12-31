@@ -57,7 +57,7 @@ describe("safe storage quota recovery", () => {
     const remove = limitStorage(50);
 
     expect(safeSetItem(settings, "x".repeat(30))).toBe(true);
-    expect(remove.mock.calls).toEqual([[working], [order], [lifecycle], [children]]);
+    expect(remove.mock.calls).toEqual([[working], [order], [lifecycle], ["bb-sidebar:child-extra:v1"], [children]]);
     expect(localStorage.getItem(sort)).toBe("project");
     expect(localStorage.getItem(shelves)).toBe("{}");
   });

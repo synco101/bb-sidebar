@@ -23,6 +23,7 @@ Branch `alexander/main` = upstream `origin/main` (yusuf8834/bb-sidebar) plus:
 | Archive: Settings > Archiving (all settled, per project, confirmation list) | `src/ThreadInbox.test.tsx` ("archives every Settled thread after one confirmation") |
 | Archive: Archive-all button in the Settled shelf header, left of the brush | `src/ThreadInbox.test.tsx` ("archives every Settled thread from the shelf header, beyond the first page") |
 | Project colours and Archived shelf on by default | `src/server.test.ts` ("stores the grouped sidebar settings through RPC", "persists color display mode ...") |
+| Recent children: finished child threads stay in the collapsed list (24 hours, up to 5; "+5 more" is remembered per parent; Settings > Child threads) | `src/recent-children.test.ts`, `src/ThreadInbox.test.tsx` ("reveals more finished children ...") |
 | Per-project models gear | `src/ProjectModelsDialog.test.tsx` |
 
 Installed into BB from this checkout (`path:` source), so it no longer auto-updates.

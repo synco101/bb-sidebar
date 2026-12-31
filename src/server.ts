@@ -114,6 +114,8 @@ const migrations = [
      color TEXT NOT NULL
    )`,
   `ALTER TABLE sidebar_settings ADD COLUMN project_color_display TEXT NOT NULL DEFAULT 'all'`,
+  `ALTER TABLE sidebar_settings ADD COLUMN child_recent_hours INTEGER NOT NULL DEFAULT 24`,
+  `ALTER TABLE sidebar_settings ADD COLUMN child_recent_limit INTEGER NOT NULL DEFAULT 5`,
 ];
 
 export interface StoredLifecycleRow {
@@ -150,6 +152,8 @@ interface SidebarSettingsDbRow {
   dock_shelves: number;
   project_colors_enabled: number;
   project_color_display: string;
+  child_recent_hours: number;
+  child_recent_limit: number;
   archived_shelf_enabled: number;
 }
 
@@ -229,6 +233,8 @@ const sidebarSettingsSchema = z
     childSortField: z.enum(CHILD_THREAD_SORT_FIELDS),
     childSortDirection: z.enum(CHILD_THREAD_SORT_DIRECTIONS),
     childIconStyle: z.enum(CHILD_THREAD_ICON_STYLES),
+    childRecentHours: z.number().int().min(0).max(720),
+    childRecentLimit: z.number().int().min(0).max(100),
     compactWorkingThreads: z.boolean(),
     workingShelf: z.boolean(),
     dockShelves: z.boolean(),
@@ -585,7 +591,8 @@ export default async function plugin(bb: BbPluginApi) {
                 auto_settle_after_days, auto_settle_on_merge,
                 child_sort_field, child_sort_direction, child_icon_style,
                 compact_working_threads, working_shelf, dock_shelves,
-                project_colors_enabled, archived_shelf_enabled, project_color_display
+                project_colors_enabled, archived_shelf_enabled, project_color_display,
+                child_recent_hours, child_recent_limit
            FROM sidebar_settings
           WHERE id = 1`,
       )
@@ -610,6 +617,8 @@ export default async function plugin(bb: BbPluginApi) {
           dockShelves: row.dock_shelves === 1,
           projectColorsEnabled: row.project_colors_enabled === 1,
           projectColorDisplay: projectColorDisplayOf(row.project_color_display),
+          childRecentHours: row.child_recent_hours,
+          childRecentLimit: row.child_recent_limit,
           archivedShelfEnabled: row.archived_shelf_enabled === 1,
         }
       : { ...DEFAULT_SIDEBAR_SETTINGS };
@@ -623,8 +632,9 @@ export default async function plugin(bb: BbPluginApi) {
          auto_settle_after_days, auto_settle_on_merge,
          child_sort_field, child_sort_direction, child_icon_style,
          compact_working_threads, working_shelf, dock_shelves,
-         project_colors_enabled, archived_shelf_enabled, project_color_display
-       ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         project_colors_enabled, archived_shelf_enabled, project_color_display,
+         child_recent_hours, child_recent_limit
+       ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET
          snooze_presets = excluded.snooze_presets,
          inactive_threads_enabled = excluded.inactive_threads_enabled,
@@ -642,7 +652,9 @@ export default async function plugin(bb: BbPluginApi) {
          dock_shelves = excluded.dock_shelves,
          project_colors_enabled = excluded.project_colors_enabled,
          archived_shelf_enabled = excluded.archived_shelf_enabled,
-         project_color_display = excluded.project_color_display`,
+         project_color_display = excluded.project_color_display,
+         child_recent_hours = excluded.child_recent_hours,
+         child_recent_limit = excluded.child_recent_limit`,
     ).run(
       values.snoozePresets,
       values.inactiveThreadsEnabled ? 1 : 0,
@@ -660,6 +672,8 @@ export default async function plugin(bb: BbPluginApi) {
       values.projectColorsEnabled ? 1 : 0,
       values.archivedShelfEnabled ? 1 : 0,
       values.projectColorDisplay,
+      values.childRecentHours,
+      values.childRecentLimit,
     );
   };
 
@@ -713,6 +727,8 @@ export default async function plugin(bb: BbPluginApi) {
         childSortField: DEFAULT_SIDEBAR_SETTINGS.childSortField,
         childSortDirection: DEFAULT_SIDEBAR_SETTINGS.childSortDirection,
         childIconStyle: DEFAULT_SIDEBAR_SETTINGS.childIconStyle,
+        childRecentHours: DEFAULT_SIDEBAR_SETTINGS.childRecentHours,
+        childRecentLimit: DEFAULT_SIDEBAR_SETTINGS.childRecentLimit,
         compactWorkingThreads: DEFAULT_SIDEBAR_SETTINGS.compactWorkingThreads,
         workingShelf: DEFAULT_SIDEBAR_SETTINGS.workingShelf,
         dockShelves: DEFAULT_SIDEBAR_SETTINGS.dockShelves,

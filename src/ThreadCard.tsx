@@ -17,8 +17,13 @@ import { toast } from "sonner";
 import {
   ChildThreadBadge,
   ChildThreadList,
-  collapsedChildThreads,
+  ChildThreadListFooter,
 } from "./ChildThreadList";
+import {
+  collapsedRowsWithRecent,
+  recentChildrenStep,
+  useExtraChildren,
+} from "./recent-children";
 import { Icon } from "./components/Icon";
 import { Tooltip } from "./components/Tooltip";
 import { ThreadDetailsTooltip } from "./ThreadDetailsTooltip";
@@ -90,6 +95,8 @@ export function ThreadCard({
   activeThreadId,
   childrenExpanded,
   showRunningChildrenWhenCollapsed,
+  childRecentHours,
+  childRecentLimit,
   onToggleChildren,
   reorder,
   compactWhenWorking = false,
@@ -118,6 +125,8 @@ export function ThreadCard({
   activeThreadId: string | null;
   childrenExpanded: boolean;
   showRunningChildrenWhenCollapsed: boolean;
+  childRecentHours: number;
+  childRecentLimit: number;
   onToggleChildren: () => void;
   reorder?: ThreadReorderControls;
   /** Experimental: show threads with live work as a single line. */
@@ -214,6 +223,16 @@ export function ThreadCard({
   // A folded row stays one line: its children wait for the badge to expand
   // them, whatever "Show children that need attention" says.
   const showChildrenWhenCollapsed = showRunningChildrenWhenCollapsed && !compact;
+  const recentHours = compact ? 0 : childRecentHours;
+  const [extraChildren, setExtraChildren] = useExtraChildren(thread.id);
+  const collapsedChildRows = collapsedRowsWithRecent(
+    childThreads, childrenByParent, activeThreadId, showChildrenWhenCollapsed,
+    { hours: recentHours, limit: childRecentLimit, extra: extraChildren, now },
+  );
+  const childCount = childThreads.filter((child) => !child.isArchived).length;
+  const hiddenChildCount = childrenExpanded ? 0 : childCount - collapsedChildRows.length;
+  const canCollapseChildren = childrenExpanded || extraChildren > 0;
+  const childStep = recentChildrenStep(childRecentLimit);
   const emphasis = isWoke
     ? "woke"
     : thread.isUnread
@@ -563,12 +582,7 @@ export function ThreadCard({
           </div>
           {childThreads.length > 0 &&
           (childrenExpanded ||
-            collapsedChildThreads(
-              childThreads,
-              childrenByParent,
-              activeThreadId,
-              showChildrenWhenCollapsed,
-            ).length > 0) ? (
+            collapsedChildRows.length > 0) ? (
             <ChildThreadList
               id={childListId}
               threads={childThreads}
@@ -576,6 +590,22 @@ export function ThreadCard({
               activeThreadId={activeThreadId}
               expanded={childrenExpanded}
               showRunningChildrenWhenCollapsed={showChildrenWhenCollapsed}
+              collapsedRows={collapsedChildRows}
+              footer={
+                recentHours > 0 && (hiddenChildCount > 0 || canCollapseChildren) ? (
+                  <ChildThreadListFooter
+                    hidden={hiddenChildCount}
+                    step={childStep}
+                    canCollapse={canCollapseChildren}
+                    onShowMore={() => setExtraChildren(extraChildren + childStep)}
+                    onShowAll={onToggleChildren}
+                    onShowLess={() => {
+                      setExtraChildren(0);
+                      if (childrenExpanded) onToggleChildren();
+                    }}
+                  />
+                ) : null
+              }
               parentProjectId={thread.projectId}
               variant="sidebar"
               now={now}

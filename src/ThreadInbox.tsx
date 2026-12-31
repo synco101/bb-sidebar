@@ -1484,6 +1484,14 @@ export function ThreadInbox({
         sidebarSettings?.showRunningChildrenWhenCollapsed ??
         DEFAULT_SIDEBAR_SETTINGS.showRunningChildrenWhenCollapsed
       }
+      childRecentHours={
+        sidebarSettings?.childRecentHours ??
+        DEFAULT_SIDEBAR_SETTINGS.childRecentHours
+      }
+      childRecentLimit={
+        sidebarSettings?.childRecentLimit ??
+        DEFAULT_SIDEBAR_SETTINGS.childRecentLimit
+      }
       onToggleChildren={() => toggleChildExpansion(thread.id)}
       reorder={
         !reorderable ||

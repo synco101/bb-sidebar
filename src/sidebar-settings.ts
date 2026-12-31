@@ -28,6 +28,10 @@ export interface SidebarSettingsValues {
   childSortField: ChildThreadSortField;
   childSortDirection: ChildThreadSortDirection;
   childIconStyle: ChildThreadIconStyle;
+  /** Hours a finished child stays in the collapsed list; 0 is off. */
+  childRecentHours: number;
+  /** Finished children kept in the collapsed list; 0 is no limit. */
+  childRecentLimit: number;
   /** Experimental: fold threads with live work to one line. */
   compactWorkingThreads: boolean;
   /** Experimental: move threads with live work to their own shelf. */
@@ -54,6 +58,8 @@ export const DEFAULT_SIDEBAR_SETTINGS: SidebarSettingsValues = {
   childSortField: "created",
   childSortDirection: "ascending",
   childIconStyle: "disc",
+  childRecentHours: 24,
+  childRecentLimit: 5,
   compactWorkingThreads: false,
   workingShelf: false,
   dockShelves: false,

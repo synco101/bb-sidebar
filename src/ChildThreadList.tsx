@@ -254,6 +254,8 @@ export function ChildThreadList({
   activeThreadId,
   expanded = true,
   showRunningChildrenWhenCollapsed = false,
+  collapsedRows,
+  footer,
   parentProjectId,
   includeArchived = false,
   onOpenThread,
@@ -272,6 +274,10 @@ export function ChildThreadList({
    * key; only its wording changed when it grew beyond running children.
    */
   showRunningChildrenWhenCollapsed?: boolean;
+  /** The collapsed rows, when the caller also keeps recent children. */
+  collapsedRows?: readonly PluginSidebarThread[];
+  /** A last row after the children, such as "Show more". */
+  footer?: ReactNode;
   /** The project of the thread these children hang from. */
   parentProjectId?: string | null;
   /** Archived family navigation in the thread header only. */
@@ -282,12 +288,12 @@ export function ChildThreadList({
   const { projects } = useSidebarThreads();
   const visibleThreads = expanded
     ? threads.filter((thread) => includeArchived || !thread.isArchived)
-    : collapsedChildThreads(
+    : (collapsedRows ?? collapsedChildThreads(
         threads,
         childrenByParent,
         activeThreadId,
         showRunningChildrenWhenCollapsed,
-      );
+      ));
   const [expandedDescendantParentIds, setExpandedDescendantParentIds] =
     useState<ReadonlySet<string>>(() => new Set());
 
@@ -393,7 +399,54 @@ export function ChildThreadList({
       )}
     >
       {renderRows(visibleThreads, 1, new Set(), parentProjectId)}
+      {footer}
     </ul>
+  );
+}
+
+/** The last row of a card's child list: reveal hidden children, or fold back. */
+export function ChildThreadListFooter({
+  hidden,
+  step,
+  canCollapse,
+  onShowMore,
+  onShowAll,
+  onShowLess,
+}: {
+  hidden: number;
+  step: number;
+  canCollapse: boolean;
+  onShowMore: () => void;
+  onShowAll: () => void;
+  onShowLess: () => void;
+}) {
+  const button = (label: string, text: string, onClick: () => void) => (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onClick();
+      }}
+      className="pointer-events-auto rounded px-1 py-0.5 outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+    >
+      {text}
+    </button>
+  );
+  return (
+    <li
+      data-child-list-footer=""
+      className="flex list-none items-center gap-1 pl-2 text-2xs text-muted-foreground"
+    >
+      {hidden > step
+        ? button(`Show ${step} more child threads`, `+${step} more`, onShowMore)
+        : null}
+      {hidden > 0
+        ? button(`Show all ${hidden} hidden child threads`, `Show all (${hidden})`, onShowAll)
+        : null}
+      {canCollapse ? button("Show fewer child threads", "Show less", onShowLess) : null}
+    </li>
   );
 }
 
