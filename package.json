@@ -60,7 +60,7 @@
     "format": "biome format --write .",
     "format:check": "biome format .",
     "knip": "knip --no-config-hints",
-    "prepare": "lefthook install",
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && lefthook install || true",
     "test:measure": "node scripts/measure-tests.mjs",
     "test:stress": "node scripts/measure-tests.mjs --runs 5 --load",
     "e2e:smoke": "node scripts/e2e-smoke.mjs",

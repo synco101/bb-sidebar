@@ -29,6 +29,8 @@ Upstream's fixture `sidebar-json-e77d70b.sqlite` is therefore tested only as a r
 
 ## Updating and rolling back
 
+`prepare` in `package.json` skips lefthook outside git, because a frozen release has no `.git`.
+
 Installed into BB as a frozen release (`~/.bb/plugin-releases/bb-sidebar/<sha>`) through Git-Local
 `00-core/bb-plugins/release-plugin.sh`, never from this checkout, so it does not update by itself.
 New upstream versions: `scripts/update-from-upstream.sh` (`--dry-run` only rebases and tests).
